@@ -191,10 +191,24 @@ def main() -> None:
         f"T={metrics['notes'].get('temperature', 0.7)}, top_p=0.95, top_k=64, stop `<turn|>`/`<eos>`, "
         f"max_new_tokens=8192, one draw, sequential."
     )
+    completion_tokens = [
+        int(r.get("usage", {}).get("completion_tokens", 0)) for r in gen["records"]
+    ]
+    early_stops = [
+        r["target_gene"]
+        for r in gen["records"]
+        if int(r.get("usage", {}).get("completion_tokens", 0)) < 8192
+    ]
     lines.append(
         f"- Parse stats (all {gen['all']['n']} generations): up={gen['all']['parsed_up']}, "
         f"down={gen['all']['parsed_down']}, duplicates={gen['all']['duplicates']}, "
         f"conflicts={gen['all']['conflicts']}, unknown_genes={gen['all']['unknown_genes']}."
+    )
+    lines.append(
+        f"- Completion tokens: min={min(completion_tokens) if completion_tokens else 0}, "
+        f"max={max(completion_tokens) if completion_tokens else 0}; "
+        f"conditions stopping before 8192 tokens: "
+        f"{', '.join(early_stops) if early_stops else 'none'}."
     )
     lines.append(
         f"- Test-only wall time: {gen['test']['total_wall_seconds'] / 3600:.2f} h "
@@ -418,6 +432,32 @@ def main() -> None:
         "slightly due pertpy-version diagonal conventions and our DEG-list/synthetic-draw choices; "
         "Wasserstein is explicitly adapted Sinkhorn and should be compared within this run, not as "
         "upstream OTT parity."
+    )
+    lines.append("")
+    lines.append("### Result interpretation")
+    lines.append("")
+    lines.append(
+        "- At DEG=100, **CellGemma Stage-1 + train-only decoder** achieves Pearson Δ "
+        "0.6939 (0.2309), essentially tied with train-mean 0.6968 and below the train-only "
+        "mean-shift prompt prior 0.7030; it does not beat simple baselines on this slice. "
+        "At DEG=5000 it is 0.4826 vs prompt prior 0.4837 and train-mean 0.4811."
+    )
+    lines.append(
+        "- **Stage-1-only** rank-weight residuals have lower MSE (0.0598 vs 0.1050 control) and "
+        "E-distance (0.8615), but lower Pearson Δ (0.6229), Common-DEG overlap (0.1907), and "
+        "smaller Wasserstein distance (34.74); part of its MSE advantage reflects the fixed small "
+        "rank-weight magnitude rather than calibrated response scale. These metric trade-offs "
+        "show why multiple metrics and explicit baselines are needed."
+    )
+    lines.append(
+        "- **Common-DEGs@5000 caveat:** the benchmark panel has 5043 genes, so top-5000 overlap "
+        "is near-saturated (~0.99) for every method and is not discriminative; rely on the "
+        "top-100 overlap and DEG=5000 Pearson/MSE metrics instead."
+    )
+    lines.append(
+        "- **Result contract:** `artifacts/adamson_seed1/result_cellgemma_decoder.h5ad` contains "
+        "27,291 cells × 5,043 genes with `Expcategory` counts control=7,629, imputed=9,831, "
+        "stimulated=9,831 and 15 test perturbation labels (+ control)."
     )
     lines.append("")
     lines.append("## Deviations, limitations, and blockers")
