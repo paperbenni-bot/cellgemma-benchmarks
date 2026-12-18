@@ -1,0 +1,36 @@
+[project]
+name = "cellgemma-benchmarks"
+version = "0.1.0"
+description = "Leakage-aware external benchmark evaluation for CellGemma E4B"
+requires-python = ">=3.11"
+dependencies = [
+  "anndata>=0.10",
+  "h5py>=3.10",
+  "numpy>=1.26",
+  "pandas>=2.2",
+  "scipy>=1.11",
+  "scikit-learn>=1.4",
+  "torch>=2.5",
+]
+
+[dependency-groups]
+dev = [
+  "pytest>=8.0",
+  "ruff>=0.6",
+  "ty>=0.0.1a1",
+]
+
+[tool.uv]
+package = false
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-q"

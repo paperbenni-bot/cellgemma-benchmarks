@@ -1,0 +1,94 @@
+{
+  "created_utc": "2026-12-18T01:44:39Z",
+  "preregistration": "frozen before Stage-1 generation",
+  "split_id": "adamson_seed1",
+  "split_path": "splits/adamson_seed1.json",
+  "split_sha256": "5924b3c7dbd22f8612bfd46d3ffe9fb1bda85b6086f01900827ac6d41cfc2d35",
+  "dataset_sha256": "54c626f7f9dab83a68ae066cccba2d7fc7f8a6be679ccceff518234afb9dde09",
+  "model": "cellgemma/cellgemma-e4b",
+  "stage1_settings": {
+    "temperature": 0.7,
+    "top_p": 0.95,
+    "top_k": 64,
+    "max_new_tokens_full": 8192,
+    "draws_per_condition_first_slice": 1,
+    "stop": [
+      "<turn|>",
+      "<eos>"
+    ],
+    "bifrost_url": "http://127.0.0.1:8081/v1/completions"
+  },
+  "targets": {
+    "test_perturbations": [
+      "ASCC3",
+      "CHERP",
+      "COPB1",
+      "DDOST",
+      "DERL2",
+      "DHDDS",
+      "EIF2B3",
+      "EIF2S1",
+      "FARSB",
+      "HSD17B12",
+      "P4HB",
+      "SEL1L",
+      "TIMM44",
+      "TMED2",
+      "YIPF5"
+    ],
+    "decoder_train_perturbations": [
+      "ARHGAP22",
+      "ATF4",
+      "CAD",
+      "CCND3",
+      "COPZ1",
+      "DAD1",
+      "DDRGK1",
+      "DNAJC19",
+      "EIF2B4",
+      "GBF1",
+      "GMPPB",
+      "GNPNAT1",
+      "HSPA5",
+      "HSPA9",
+      "HYOU1",
+      "IARS2",
+      "IDH3A",
+      "MANF",
+      "MRGBP",
+      "MRPL39"
+    ],
+    "decoder_train_selection": "first 20 alphabetically from GEARS seed-1 train split (deterministic)",
+    "n_decoder_train_conditions": 20
+  },
+  "leakage_controls": {
+    "split_seed": 1,
+    "split_type": "GEARS simulation train_gene_set_size=0.8 / val 0.9 (exactly reproduced and verified against committed seed-1 results test set)",
+    "mean_shift_prior": "equal-weight mean of per-perturbation deltas over the 52 seed-1 train perturbations only; no shipped mean_delta_global.json",
+    "decoder": "freshly trained ExpressionDecoder on generated Stage-1 outputs for training perturbations only; no shipped decoder weights",
+    "test_labels_used_for_fitting_or_tuning": false,
+    "source_profile": "Adamson control pseudobulk mean log1p expression (7,629 control cells)"
+  },
+  "baselines": [
+    "control/no-change",
+    "train-only mean-shift (prompt prior / prior exp)",
+    "scPerturBench committed baseline rows: trainMean, baseReg, baseMLP, linearModel, GEARS, baseControl, scGPT, ..."
+  ],
+  "primary_metrics": [
+    "MSE (single-cell distribution metric, top-100 and top-5000 DEG subsets)",
+    "Pearson delta (1 - pearson_distance)",
+    "E-distance",
+    "Wasserstein distance (top-100 DEG subset; adapted subsampling documented)",
+    "symmetric KL (log2(x+1))",
+    "Common-DEGs overlap@100 / overlap@5000"
+  ],
+  "also_report": [
+    "Stage-1-only rank-weight residual diagnostic",
+    "Stage-1 + train-only decoder",
+    "per-perturbation metrics and aggregate mean",
+    "prompt/token parsing diagnostics"
+  ],
+  "evaluator_adaptation_policy": "Port/adapt scPerturBench calPerformance_genetic.py + pertpy Distance definitions; label adapted metrics if subsampling/scoring differs from upstream; verify against committed baseline rows where feasible.",
+  "generation_order": "test perturbations then deterministic training perturbations; sequential single-slot Bifrost requests; resumable JSON checkpoints per prompt",
+  "first_slice_expected_generations": 35
+}
