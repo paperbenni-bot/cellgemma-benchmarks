@@ -4,8 +4,11 @@
 **Scope:** Which external, reproducible benchmarks are scientifically sensible for
 `google/cellgemma-e4b` (model revision `6212145e0131d3744171739ea5232afc6aaa7c76`,
 released 2026-12-01), with a fair, leakage-controlled execution plan.
-**Status:** Survey only. No benchmark execution, model generation, or large
-dataset downloads were performed for this note.
+**Status:** Survey written before execution. Execution updates (2026-12-18):
+Adamson, Papalexi, and Frangieh seed-1 first slices completed under the
+leakage-controlled harness (see `reports/scperturbench_*_seed1.md`); all three
+are single-draw adapted-metric slices with train-only decoders, not official
+scPerturBench submissions.
 
 CellGemma is a two-stage system:
 
