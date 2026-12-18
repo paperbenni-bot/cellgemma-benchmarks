@@ -80,16 +80,18 @@ def pearson_distance(x: np.ndarray, y: np.ndarray, control_mean: np.ndarray) -> 
 
 
 def symmetric_kl(x: np.ndarray, y: np.ndarray, epsilon: float = 1e-8) -> float:
+    """scPerturBench sym_kldiv: log2(raw Gaussian symmetric KL + 1)."""
     x_mean = x.mean(axis=0, dtype=np.float64)
     y_mean = y.mean(axis=0, dtype=np.float64)
     x_std = x.std(axis=0, dtype=np.float64) + epsilon
     y_std = y.std(axis=0, dtype=np.float64) + epsilon
     kl = np.log(y_std / x_std) + (x_std**2 + (x_mean - y_mean) ** 2) / (2 * y_std**2) - 0.5
     kl_rev = np.log(x_std / y_std) + (y_std**2 + (y_mean - x_mean) ** 2) / (2 * x_std**2) - 0.5
-    return float(np.mean(kl + kl_rev))
+    raw = float(np.mean(kl + kl_rev))
+    return float(np.log2(raw + 1.0))
 
 
-def _mean_pairwise_euclidean(x: np.ndarray, y: np.ndarray, include_self: bool) -> float:
+def _mean_pairwise_euclidean(x: np.ndarray, y: np.ndarray) -> float:
     x = np.asarray(x, dtype=np.float32)
     y = np.asarray(y, dtype=np.float32)
     total = 0.0
@@ -101,9 +103,9 @@ def _mean_pairwise_euclidean(x: np.ndarray, y: np.ndarray, include_self: bool) -
 
 
 def energy_distance(x: np.ndarray, y: np.ndarray) -> float:
-    within_x = _mean_pairwise_euclidean(x, x, include_self=True)
-    within_y = _mean_pairwise_euclidean(y, y, include_self=True)
-    between = _mean_pairwise_euclidean(x, y, include_self=False)
+    within_x = _mean_pairwise_euclidean(x, x)
+    within_y = _mean_pairwise_euclidean(y, y)
+    between = _mean_pairwise_euclidean(x, y)
     return float(max(0.0, 2.0 * between - within_x - within_y))
 
 

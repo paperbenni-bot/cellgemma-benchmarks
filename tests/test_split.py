@@ -178,7 +178,9 @@ def test_metrics_known_identities() -> None:
     assert wasserstein_sinkhorn(x, y) == pytest.approx(0.0, abs=1e-8)
     y_shift = x + 1.0
     assert mean_squared_distance(x, y_shift) == pytest.approx(1.0)
-    assert energy_distance(x, y_shift) > 0.0
+    a = np.asarray([[0.0, 0.0], [2.0, 0.0], [0.0, 2.0]])
+    b = np.asarray([[10.0, 10.0], [12.0, 10.0], [10.0, 13.0]])
+    assert energy_distance(a, b) > 0.0
 
 
 def test_deg_overlap() -> None:
