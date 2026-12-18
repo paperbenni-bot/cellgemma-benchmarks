@@ -244,6 +244,13 @@ def main() -> None:
         f"max={max(completion_tokens) if completion_tokens else 0}; conditions stopping before "
         f"8192 tokens: {', '.join(early_stops) if early_stops else 'none'}."
     )
+    if early_stops:
+        lines.append(
+            f"- Early-EOS / short-output caveat: {len(early_stops)} / {gen['all']['n']} "
+            "generations terminated before the 8192-token cap; the decoder training set and "
+            "evaluation therefore reflect the model's actual early-stopping behavior on this "
+            "dataset, and short outputs yield fewer emitted genes/decoder instances."
+        )
     lines.append(
         f"- Test-only wall time: {gen['test']['total_wall_seconds'] / 3600:.2f} h "
         f"({gen['test']['n']} conditions, mean {gen['test']['mean_wall_seconds']:.1f} s); "
@@ -544,9 +551,11 @@ def main() -> None:
     )
     lines.append(
         f"- This slice used only the deterministic train-split subset for the decoder: "
-        f"{len(prompt_manifest['decoder_train_genes'])} decoder-train perturbations requested/"
-        f"available; train decoded shortfall={prompt_manifest.get('decoder_train_shortfall', 0)}. "
-        "All generations are single-draw at the official 8192-token budget."
+        f"{len(prompt_manifest['decoder_train_genes'])} decoder-train perturbations "
+        f"requested/available; decoder-train shortfall="
+        f"{prompt_manifest.get('decoder_train_shortfall', 0)}. "
+        "All generations are single-draw at the official 8192-token budget "
+        "(subject to model EOS before the cap)."
     )
     for caveat in spec.extra_caveats:
         lines.append(f"- {caveat}")

@@ -1,0 +1,1373 @@
+{
+  "split_id": "papalexi_seed1",
+  "dataset": "Papalexi",
+  "dataset_key": "papalexi",
+  "modality": "CRISPR knockout",
+  "modality_caveat": "Papalexi 2021 is an ECCITE-seq CRISPR knockout screen in THP-1 cells, while CellGemma's genetic prompt interface only exposes 'Gene knockdown: <kg sentence>'. We therefore describe all perturbations in the CellGemma knockdown text format; this modality approximation is a caveat for interpretation.",
+  "split_sha256": "7ac139705369cfae4956644aa2d7d3759626cef0cd8ff4edc66bdd1813c77006",
+  "evaluated_utc": "2026-12-18T07:41:14Z",
+  "notes": {
+    "metric_source": "adapted scPerturBench calPerformance_genetic.py + pertpy Distance definitions",
+    "deg_list": "Welch t-test top-k vs control computed from benchmark data (eval-only)",
+    "cell_synthesis": "Gaussian cells with predicted mean and control std (official generateExp analogue); seeded RNG",
+    "subsampling": {
+      "top100_distance_max_cells": 2000,
+      "top5000_distance_max_cells": 150,
+      "wasserstein_max_cells": 300
+    },
+    "wasserstein": "adapted entropic Sinkhorn on squared Euclidean cost; demonstrates trend, not upstream OTT bit-parity"
+  },
+  "decoder_training": {
+    "n_instances_total": 4505,
+    "n_instances_train": 3341,
+    "n_instances_val": 1164,
+    "train_conditions": [
+      "ATF2",
+      "BRD4",
+      "CMTM6",
+      "CUL3",
+      "ETV7",
+      "IRF1",
+      "MARCH8",
+      "POU2F2",
+      "SMAD4",
+      "SPI1",
+      "STAT2",
+      "STAT3"
+    ],
+    "val_conditions": [
+      "STAT5A",
+      "UBE2L6"
+    ],
+    "best_val_asymmetric_mse": 0.01936548948287964,
+    "epochs_run": 74,
+    "final_history": [
+      {
+        "epoch": 69.0,
+        "train_loss": 0.005940931383520365,
+        "val_loss": 0.022602543234825134
+      },
+      {
+        "epoch": 70.0,
+        "train_loss": 0.005930424202233553,
+        "val_loss": 0.022750072181224823
+      },
+      {
+        "epoch": 71.0,
+        "train_loss": 0.005924702621996403,
+        "val_loss": 0.022947322577238083
+      },
+      {
+        "epoch": 72.0,
+        "train_loss": 0.005918282084167004,
+        "val_loss": 0.023474741727113724
+      },
+      {
+        "epoch": 73.0,
+        "train_loss": 0.0059063066728413105,
+        "val_loss": 0.023919610306620598
+      }
+    ],
+    "alpha": 50.0,
+    "architecture": {
+      "input_dim": 12,
+      "hidden_dims": [
+        32,
+        32,
+        32
+      ]
+    }
+  },
+  "methods": {
+    "control": {
+      "method": "control",
+      "per_condition": [
+        {
+          "perturbation": "IFNGR1",
+          "num_deg": 100,
+          "mse": 0.37988270584295664,
+          "pearson_delta": -0.29632604027289156,
+          "pearson_distance": 1.2963260402728916,
+          "edistance": 3.90286473231086,
+          "sym_kldiv": 1.0045839444438673,
+          "wasserstein": 90.92715861673611,
+          "deg_overlap_fraction": 0.01,
+          "deg_jaccard": 0.005025125628140704,
+          "n_imputed": 1341,
+          "n_stimulated": 1341
+        },
+        {
+          "perturbation": "IRF7",
+          "num_deg": 100,
+          "mse": 0.0029929430767029613,
+          "pearson_delta": 0.3145998541678353,
+          "pearson_distance": 0.6854001458321647,
+          "edistance": 0.06690094354434262,
+          "sym_kldiv": 41.04697905646738,
+          "wasserstein": 16.914715866934078,
+          "deg_overlap_fraction": 0.02,
+          "deg_jaccard": 0.010101010101010102,
+          "n_imputed": 614,
+          "n_stimulated": 614
+        },
+        {
+          "perturbation": "JAK2",
+          "num_deg": 100,
+          "mse": 0.46878038774409925,
+          "pearson_delta": -0.005315007638458713,
+          "pearson_distance": 1.0053150076384587,
+          "edistance": 4.820989570936504,
+          "sym_kldiv": 1.218849182581662,
+          "wasserstein": 93.92181017483131,
+          "deg_overlap_fraction": 0.01,
+          "deg_jaccard": 0.005025125628140704,
+          "n_imputed": 1024,
+          "n_stimulated": 1024
+        },
+        {
+          "perturbation": "MYC",
+          "num_deg": 100,
+          "mse": 0.019037391791873623,
+          "pearson_delta": -0.5967326044122094,
+          "pearson_distance": 1.5967326044122094,
+          "edistance": 0.594536298591303,
+          "sym_kldiv": 45.21460292255301,
+          "wasserstein": 4.254627152461591,
+          "deg_overlap_fraction": 0.02,
+          "deg_jaccard": 0.010101010101010102,
+          "n_imputed": 109,
+          "n_stimulated": 109
+        },
+        {
+          "perturbation": "NFKBIA",
+          "num_deg": 100,
+          "mse": 0.0066958496272383535,
+          "pearson_delta": 0.10551383747690612,
+          "pearson_distance": 0.8944861625230939,
+          "edistance": 0.10072065551836129,
+          "sym_kldiv": 39.94408126214438,
+          "wasserstein": 37.801224970073875,
+          "deg_overlap_fraction": 0.01,
+          "deg_jaccard": 0.005025125628140704,
+          "n_imputed": 787,
+          "n_stimulated": 787
+        },
+        {
+          "perturbation": "IFNGR1",
+          "num_deg": 5000,
+          "mse": 0.010570065355049302,
+          "pearson_delta": -0.07419556396869464,
+          "pearson_distance": 1.0741955639686946,
+          "edistance": 1.9504210036357534,
+          "sym_kldiv": 36.72447065572259,
+          "wasserstein": null,
+          "deg_overlap_fraction": 0.9974,
+          "deg_jaccard": 0.9948134849391582,
+          "n_imputed": 1341,
+          "n_stimulated": 1341
+        },
+        {
+          "perturbation": "IRF7",
+          "num_deg": 5000,
+          "mse": 0.0004859003546840582,
+          "pearson_delta": 0.03120572428379642,
+          "pearson_distance": 0.9687942757162036,
+          "edistance": 0.4768670422535095,
+          "sym_kldiv": 37.940707919547414,
+          "wasserstein": null,
+          "deg_overlap_fraction": 0.9974,
+          "deg_jaccard": 0.9948134849391582,
+          "n_imputed": 614,
+          "n_stimulated": 614
+        },
+        {
+          "perturbation": "JAK2",
+          "num_deg": 5000,
+          "mse": 0.013076431353941566,
+          "pearson_delta": -0.001570933522002882,
+          "pearson_distance": 1.0015709335220029,
+          "edistance": 2.602134686534299,
+          "sym_kldiv": 37.34110057162708,
+          "wasserstein": null,
+          "deg_overlap_fraction": 0.9974,
+          "deg_jaccard": 0.9948134849391582,
+          "n_imputed": 1024,
+          "n_stimulated": 1024
+        },
+        {
+          "perturbation": "MYC",
+          "num_deg": 5000,
+          "mse": 0.0035140441303564457,
+          "pearson_delta": 0.04081677591762356,
+          "pearson_distance": 0.9591832240823764,
+          "edistance": 0.8770956715007401,
+          "sym_kldiv": 41.15153945090003,
+          "wasserstein": null,
+          "deg_overlap_fraction": 0.9974,
+          "deg_jaccard": 0.9948134849391582,
+          "n_imputed": 109,
+          "n_stimulated": 109
+        },
+        {
+          "perturbation": "NFKBIA",
+          "num_deg": 5000,
+          "mse": 0.0005206776537378165,
+          "pearson_delta": 0.014464065383389846,
+          "pearson_distance": 0.9855359346166102,
+          "edistance": 0.5031262711861295,
+          "sym_kldiv": 37.49880262137481,
+          "wasserstein": null,
+          "deg_overlap_fraction": 0.9974,
+          "deg_jaccard": 0.9948134849391582,
+          "n_imputed": 787,
+          "n_stimulated": 787
+        }
+      ],
+      "aggregates": {
+        "100": {
+          "n_conditions": 5,
+          "mse": {
+            "mean": 0.17547785561657417,
+            "std": 0.22941215501246134,
+            "median": 0.019037391791873623,
+            "min": 0.0029929430767029613,
+            "max": 0.46878038774409925
+          },
+          "pearson_delta": {
+            "mean": -0.09565199213576366,
+            "std": 0.356471209483463,
+            "median": -0.005315007638458713,
+            "min": -0.5967326044122094,
+            "max": 0.3145998541678353
+          },
+          "pearson_distance": {
+            "mean": 1.0956519921357637,
+            "std": 0.356471209483463,
+            "median": 1.0053150076384587,
+            "min": 0.6854001458321647,
+            "max": 1.5967326044122094
+          },
+          "edistance": {
+            "mean": 1.897202440180274,
+            "std": 2.2828437235004913,
+            "median": 0.594536298591303,
+            "min": 0.06690094354434262,
+            "max": 4.820989570936504
+          },
+          "sym_kldiv": {
+            "mean": 25.68581927363806,
+            "std": 22.5190622497049,
+            "median": 39.94408126214438,
+            "min": 1.0045839444438673,
+            "max": 45.21460292255301
+          },
+          "deg_overlap_fraction": {
+            "mean": 0.013999999999999999,
+            "std": 0.005477225575051661,
+            "median": 0.01,
+            "min": 0.01,
+            "max": 0.02
+          },
+          "deg_jaccard": {
+            "mean": 0.007055479417288462,
+            "std": 0.002780176425080789,
+            "median": 0.005025125628140704,
+            "min": 0.005025125628140704,
+            "max": 0.010101010101010102
+          },
+          "wasserstein": {
+            "mean": 48.76390735620739,
+            "std": 41.63112829275096,
+            "median": 37.801224970073875,
+            "min": 4.254627152461591,
+            "max": 93.92181017483131
+          }
+        },
+        "5000": {
+          "n_conditions": 5,
+          "mse": {
+            "mean": 0.005633423769553838,
+            "std": 0.005850165216713229,
+            "median": 0.0035140441303564457,
+            "min": 0.0004859003546840582,
+            "max": 0.013076431353941566
+          },
+          "pearson_delta": {
+            "mean": 0.00214401361882246,
+            "std": 0.045643951364270394,
+            "median": 0.014464065383389846,
+            "min": -0.07419556396869464,
+            "max": 0.04081677591762356
+          },
+          "pearson_distance": {
+            "mean": 0.9978559863811775,
+            "std": 0.04564395136427039,
+            "median": 0.9855359346166102,
+            "min": 0.9591832240823764,
+            "max": 1.0741955639686946
+          },
+          "edistance": {
+            "mean": 1.2819289350220864,
+            "std": 0.9497859079504122,
+            "median": 0.8770956715007401,
+            "min": 0.4768670422535095,
+            "max": 2.602134686534299
+          },
+          "sym_kldiv": {
+            "mean": 38.131324243834385,
+            "std": 1.7436892321636608,
+            "median": 37.49880262137481,
+            "min": 36.72447065572259,
+            "max": 41.15153945090003
+          },
+          "deg_overlap_fraction": {
+            "mean": 0.9974000000000001,
+            "std": 1.2412670766236366e-16,
+            "median": 0.9974,
+            "min": 0.9974,
+            "max": 0.9974
+          },
+          "deg_jaccard": {
+            "mean": 0.9948134849391582,
+            "std": 0.0,
+            "median": 0.9948134849391582,
+            "min": 0.9948134849391582,
+            "max": 0.9948134849391582
+          }
+        }
+      }
+    },
+    "mean_shift_prompt_prior": {
+      "method": "mean_shift_prompt_prior",
+      "per_condition": [
+        {
+          "perturbation": "IFNGR1",
+          "num_deg": 100,
+          "mse": 0.3572482948775211,
+          "pearson_delta": 0.12147737629867617,
+          "pearson_distance": 0.8785226237013238,
+          "edistance": 3.709606427948266,
+          "sym_kldiv": 0.9616973422971313,
+          "wasserstein": 88.63955068966972,
+          "deg_overlap_fraction": 0.23,
+          "deg_jaccard": 0.12994350282485875,
+          "n_imputed": 1341,
+          "n_stimulated": 1341
+        },
+        {
+          "perturbation": "IRF7",
+          "num_deg": 100,
+          "mse": 0.0015609052041467208,
+          "pearson_delta": 0.7497761171126699,
+          "pearson_distance": 0.2502238828873301,
+          "edistance": 0.04447606009156324,
+          "sym_kldiv": 41.04608760927187,
+          "wasserstein": 16.759275375602215,
+          "deg_overlap_fraction": 0.04,
+          "deg_jaccard": 0.02040816326530612,
+          "n_imputed": 614,
+          "n_stimulated": 614
+        },
+        {
+          "perturbation": "JAK2",
+          "num_deg": 100,
+          "mse": 0.44797090291019126,
+          "pearson_delta": 0.12641884903719536,
+          "pearson_distance": 0.8735811509628046,
+          "edistance": 4.639163190489622,
+          "sym_kldiv": 1.1802506173431624,
+          "wasserstein": 91.73238338853544,
+          "deg_overlap_fraction": 0.25,
+          "deg_jaccard": 0.14285714285714285,
+          "n_imputed": 1024,
+          "n_stimulated": 1024
+        },
+        {
+          "perturbation": "MYC",
+          "num_deg": 100,
+          "mse": 0.015522642637163185,
+          "pearson_delta": -0.012380808757445738,
+          "pearson_distance": 1.0123808087574457,
+          "edistance": 0.5034852965463377,
+          "sym_kldiv": 45.25249807126953,
+          "wasserstein": 4.429458820423645,
+          "deg_overlap_fraction": 0.01,
+          "deg_jaccard": 0.005025125628140704,
+          "n_imputed": 109,
+          "n_stimulated": 109
+        },
+        {
+          "perturbation": "NFKBIA",
+          "num_deg": 100,
+          "mse": 0.0027327509155911957,
+          "pearson_delta": 0.7826257197188693,
+          "pearson_distance": 0.2173742802811307,
+          "edistance": 0.06703773678496017,
+          "sym_kldiv": 39.94562138046379,
+          "wasserstein": 38.01193773296515,
+          "deg_overlap_fraction": 0.22,
+          "deg_jaccard": 0.12359550561797752,
+          "n_imputed": 787,
+          "n_stimulated": 787
+        },
+        {
+          "perturbation": "IFNGR1",
+          "num_deg": 5000,
+          "mse": 0.010144279458332715,
+          "pearson_delta": 0.14009388151686963,
+          "pearson_distance": 0.8599061184831304,
+          "edistance": 1.915266363081642,
+          "sym_kldiv": 36.72553917488121,
+          "wasserstein": null,
+          "deg_overlap_fraction": 0.9974,
+          "deg_jaccard": 0.9948134849391582,
+          "n_imputed": 1341,
+          "n_stimulated": 1341
+        },
+        {
+          "perturbation": "IRF7",
+          "num_deg": 5000,
+          "mse": 0.0005386771355353717,
+          "pearson_delta": 0.3021776233067561,
+          "pearson_distance": 0.6978223766932439,
+          "edistance": 0.46762953901983195,
+          "sym_kldiv": 37.94264076525754,
+          "wasserstein": null,
+          "deg_overlap_fraction": 0.9974,
+          "deg_jaccard": 0.9948134849391582,
+          "n_imputed": 614,
+          "n_stimulated": 614
+        },
+        {
+          "perturbation": "JAK2",
+          "num_deg": 5000,
+          "mse": 0.012798199877138396,
+          "pearson_delta": 0.11553368483016069,
+          "pearson_distance": 0.8844663151698393,
+          "edistance": 2.598596316230683,
+          "sym_kldiv": 37.33321677895494,
+          "wasserstein": null,
+          "deg_overlap_fraction": 0.9974,
+          "deg_jaccard": 0.9948134849391582,
+          "n_imputed": 1024,
+          "n_stimulated": 1024
+        },
+        {
+          "perturbation": "MYC",
+          "num_deg": 5000,
+          "mse": 0.0035753195518811332,
+          "pearson_delta": 0.08862096383089346,
+          "pearson_distance": 0.9113790361691065,
+          "edistance": 0.8921655191494153,
+          "sym_kldiv": 41.15661582595944,
+          "wasserstein": null,
+          "deg_overlap_fraction": 0.9974,
+          "deg_jaccard": 0.9948134849391582,
+          "n_imputed": 109,
+          "n_stimulated": 109
+        },
+        {
+          "perturbation": "NFKBIA",
+          "num_deg": 5000,
+          "mse": 0.0004099489587911213,
+          "pearson_delta": 0.4681579659778927,
+          "pearson_distance": 0.5318420340221073,
+          "edistance": 0.48202658199787507,
+          "sym_kldiv": 37.50010714702704,
+          "wasserstein": null,
+          "deg_overlap_fraction": 0.9974,
+          "deg_jaccard": 0.9948134849391582,
+          "n_imputed": 787,
+          "n_stimulated": 787
+        }
+      ],
+      "aggregates": {
+        "100": {
+          "n_conditions": 5,
+          "mse": {
+            "mean": 0.1650070993089227,
+            "std": 0.21932761837170037,
+            "median": 0.015522642637163185,
+            "min": 0.0015609052041467208,
+            "max": 0.44797090291019126
+          },
+          "pearson_delta": {
+            "mean": 0.353583450681993,
+            "std": 0.3809372398266187,
+            "median": 0.12641884903719536,
+            "min": -0.012380808757445738,
+            "max": 0.7826257197188693
+          },
+          "pearson_distance": {
+            "mean": 0.6464165493180071,
+            "std": 0.3809372398266187,
+            "median": 0.8735811509628046,
+            "min": 0.2173742802811307,
+            "max": 1.0123808087574457
+          },
+          "edistance": {
+            "mean": 1.7927537423721496,
+            "std": 2.206419875966215,
+            "median": 0.5034852965463377,
+            "min": 0.04447606009156324,
+            "max": 4.639163190489622
+          },
+          "sym_kldiv": {
+            "mean": 25.677231004129094,
+            "std": 22.549608922831222,
+            "median": 39.94562138046379,
+            "min": 0.9616973422971313,
+            "max": 45.25249807126953
+          },
+          "deg_overlap_fraction": {
+            "mean": 0.15,
+            "std": 0.11510864433221339,
+            "median": 0.22,
+            "min": 0.01,
+            "max": 0.25
+          },
+          "deg_jaccard": {
+            "mean": 0.0843658880386852,
+            "std": 0.06599821189495568,
+            "median": 0.12359550561797752,
+            "min": 0.005025125628140704,
+            "max": 0.14285714285714285
+          },
+          "wasserstein": {
+            "mean": 47.91452120143923,
+            "std": 40.42955053411998,
+            "median": 38.01193773296515,
+            "min": 4.429458820423645,
+            "max": 91.73238338853544
+          }
+        },
+        "5000": {
+          "n_conditions": 5,
+          "mse": {
+            "mean": 0.005493284996335748,
+            "std": 0.005680241338894088,
+            "median": 0.0035753195518811332,
+            "min": 0.0004099489587911213,
+            "max": 0.012798199877138396
+          },
+          "pearson_delta": {
+            "mean": 0.2229168238925145,
+            "std": 0.16035246214469237,
+            "median": 0.14009388151686963,
+            "min": 0.08862096383089346,
+            "max": 0.4681579659778927
+          },
+          "pearson_distance": {
+            "mean": 0.7770831761074855,
+            "std": 0.1603524621446924,
+            "median": 0.8599061184831304,
+            "min": 0.5318420340221073,
+            "max": 0.9113790361691065
+          },
+          "edistance": {
+            "mean": 1.2711368638958895,
+            "std": 0.9472314589871726,
+            "median": 0.8921655191494153,
+            "min": 0.46762953901983195,
+            "max": 2.598596316230683
+          },
+          "sym_kldiv": {
+            "mean": 38.131623938416034,
+            "std": 1.7463986065450692,
+            "median": 37.50010714702704,
+            "min": 36.72553917488121,
+            "max": 41.15661582595944
+          },
+          "deg_overlap_fraction": {
+            "mean": 0.9974000000000001,
+            "std": 1.2412670766236366e-16,
+            "median": 0.9974,
+            "min": 0.9974,
+            "max": 0.9974
+          },
+          "deg_jaccard": {
+            "mean": 0.9948134849391582,
+            "std": 0.0,
+            "median": 0.9948134849391582,
+            "min": 0.9948134849391582,
+            "max": 0.9948134849391582
+          }
+        }
+      }
+    },
+    "train_mean": {
+      "method": "train_mean",
+      "per_condition": [
+        {
+          "perturbation": "IFNGR1",
+          "num_deg": 100,
+          "mse": 0.3537189145599655,
+          "pearson_delta": 0.17552299020616524,
+          "pearson_distance": 0.8244770097938348,
+          "edistance": 3.6775293609685242,
+          "sym_kldiv": 0.9599081581798289,
+          "wasserstein": 90.41092231094592,
+          "deg_overlap_fraction": 0.23,
+          "deg_jaccard": 0.12994350282485875,
+          "n_imputed": 1341,
+          "n_stimulated": 1341
+        },
+        {
+          "perturbation": "IRF7",
+          "num_deg": 100,
+          "mse": 0.0020351376257414203,
+          "pearson_delta": 0.664327769306039,
+          "pearson_distance": 0.335672230693961,
+          "edistance": 0.05077095420921207,
+          "sym_kldiv": 41.05744049224733,
+          "wasserstein": 16.99441085917984,
+          "deg_overlap_fraction": 0.04,
+          "deg_jaccard": 0.02040816326530612,
+          "n_imputed": 614,
+          "n_stimulated": 614
+        },
+        {
+          "perturbation": "JAK2",
+          "num_deg": 100,
+          "mse": 0.4528956200947386,
+          "pearson_delta": 0.07985320377557659,
+          "pearson_distance": 0.9201467962244234,
+          "edistance": 4.686256527620587,
+          "sym_kldiv": 1.1866224368038978,
+          "wasserstein": 94.61883373897638,
+          "deg_overlap_fraction": 0.25,
+          "deg_jaccard": 0.14285714285714285,
+          "n_imputed": 1024,
+          "n_stimulated": 1024
+        },
+        {
+          "perturbation": "MYC",
+          "num_deg": 100,
+          "mse": 0.011832923771480864,
+          "pearson_delta": 0.535048157709035,
+          "pearson_distance": 0.464951842290965,
+          "edistance": 0.4263916281351068,
+          "sym_kldiv": 45.189737556391584,
+          "wasserstein": 4.349992899761174,
+          "deg_overlap_fraction": 0.01,
+          "deg_jaccard": 0.005025125628140704,
+          "n_imputed": 109,
+          "n_stimulated": 109
+        },
+        {
+          "perturbation": "NFKBIA",
+          "num_deg": 100,
+          "mse": 0.0030725114290120707,
+          "pearson_delta": 0.7496642932492104,
+          "pearson_distance": 0.25033570675078964,
+          "edistance": 0.07041010903659917,
+          "sym_kldiv": 39.97445158307365,
+          "wasserstein": 38.19225299464763,
+          "deg_overlap_fraction": 0.22,
+          "deg_jaccard": 0.12359550561797752,
+          "n_imputed": 787,
+          "n_stimulated": 787
+        },
+        {
+          "perturbation": "IFNGR1",
+          "num_deg": 5000,
+          "mse": 0.01007677303102783,
+          "pearson_delta": 0.1589230372345306,
+          "pearson_distance": 0.8410769627654694,
+          "edistance": 1.879476891342378,
+          "sym_kldiv": 36.71784970977938,
+          "wasserstein": null,
+          "deg_overlap_fraction": 0.9974,
+          "deg_jaccard": 0.9948134849391582,
+          "n_imputed": 1341,
+          "n_stimulated": 1341
+        },
+        {
+          "perturbation": "IRF7",
+          "num_deg": 5000,
+          "mse": 0.0005019991059871143,
+          "pearson_delta": 0.33079941237302024,
+          "pearson_distance": 0.6692005876269798,
+          "edistance": 0.4691088111934647,
+          "sym_kldiv": 37.94920068836938,
+          "wasserstein": null,
+          "deg_overlap_fraction": 0.9974,
+          "deg_jaccard": 0.9948134849391582,
+          "n_imputed": 614,
+          "n_stimulated": 614
+        },
+        {
+          "perturbation": "JAK2",
+          "num_deg": 5000,
+          "mse": 0.012905483759537649,
+          "pearson_delta": 0.0934123936759127,
+          "pearson_distance": 0.9065876063240873,
+          "edistance": 2.6070315561555333,
+          "sym_kldiv": 37.33009501903451,
+          "wasserstein": null,
+          "deg_overlap_fraction": 0.9974,
+          "deg_jaccard": 0.9948134849391582,
+          "n_imputed": 1024,
+          "n_stimulated": 1024
+        },
+        {
+          "perturbation": "MYC",
+          "num_deg": 5000,
+          "mse": 0.0035521699243725195,
+          "pearson_delta": 0.11090604043742824,
+          "pearson_distance": 0.8890939595625718,
+          "edistance": 0.8865220796845819,
+          "sym_kldiv": 41.132172666450685,
+          "wasserstein": null,
+          "deg_overlap_fraction": 0.9974,
+          "deg_jaccard": 0.9948134849391582,
+          "n_imputed": 109,
+          "n_stimulated": 109
+        },
+        {
+          "perturbation": "NFKBIA",
+          "num_deg": 5000,
+          "mse": 0.0004113782779162152,
+          "pearson_delta": 0.4674859965027982,
+          "pearson_distance": 0.5325140034972018,
+          "edistance": 0.4648178035280175,
+          "sym_kldiv": 37.50013990728058,
+          "wasserstein": null,
+          "deg_overlap_fraction": 0.9974,
+          "deg_jaccard": 0.9948134849391582,
+          "n_imputed": 787,
+          "n_stimulated": 787
+        }
+      ],
+      "aggregates": {
+        "100": {
+          "n_conditions": 5,
+          "mse": {
+            "mean": 0.1647110214961877,
+            "std": 0.22064479962346084,
+            "median": 0.011832923771480864,
+            "min": 0.0020351376257414203,
+            "max": 0.4528956200947386
+          },
+          "pearson_delta": {
+            "mean": 0.4408832828492052,
+            "std": 0.2978669910700429,
+            "median": 0.535048157709035,
+            "min": 0.07985320377557659,
+            "max": 0.7496642932492104
+          },
+          "pearson_distance": {
+            "mean": 0.5591167171507948,
+            "std": 0.2978669910700429,
+            "median": 0.464951842290965,
+            "min": 0.25033570675078964,
+            "max": 0.9201467962244234
+          },
+          "edistance": {
+            "mean": 1.7822717159940058,
+            "std": 2.2244159452022796,
+            "median": 0.4263916281351068,
+            "min": 0.05077095420921207,
+            "max": 4.686256527620587
+          },
+          "sym_kldiv": {
+            "mean": 25.673632045339257,
+            "std": 22.541268620242906,
+            "median": 39.97445158307365,
+            "min": 0.9599081581798289,
+            "max": 45.189737556391584
+          },
+          "deg_overlap_fraction": {
+            "mean": 0.15,
+            "std": 0.11510864433221339,
+            "median": 0.22,
+            "min": 0.01,
+            "max": 0.25
+          },
+          "deg_jaccard": {
+            "mean": 0.0843658880386852,
+            "std": 0.06599821189495568,
+            "median": 0.12359550561797752,
+            "min": 0.005025125628140704,
+            "max": 0.14285714285714285
+          },
+          "wasserstein": {
+            "mean": 48.91328256070218,
+            "std": 41.625392323707416,
+            "median": 38.19225299464763,
+            "min": 4.349992899761174,
+            "max": 94.61883373897638
+          }
+        },
+        "5000": {
+          "n_conditions": 5,
+          "mse": {
+            "mean": 0.0054895608197682655,
+            "std": 0.00571085856457756,
+            "median": 0.0035521699243725195,
+            "min": 0.0004113782779162152,
+            "max": 0.012905483759537649
+          },
+          "pearson_delta": {
+            "mean": 0.232305376044738,
+            "std": 0.161574306680962,
+            "median": 0.1589230372345306,
+            "min": 0.0934123936759127,
+            "max": 0.4674859965027982
+          },
+          "pearson_distance": {
+            "mean": 0.767694623955262,
+            "std": 0.161574306680962,
+            "median": 0.8410769627654694,
+            "min": 0.5325140034972018,
+            "max": 0.9065876063240873
+          },
+          "edistance": {
+            "mean": 1.261391428380795,
+            "std": 0.9480961590079182,
+            "median": 0.8865220796845819,
+            "min": 0.4648178035280175,
+            "max": 2.6070315561555333
+          },
+          "sym_kldiv": {
+            "mean": 38.12589159818291,
+            "std": 1.7375546662325747,
+            "median": 37.50013990728058,
+            "min": 36.71784970977938,
+            "max": 41.132172666450685
+          },
+          "deg_overlap_fraction": {
+            "mean": 0.9974000000000001,
+            "std": 1.2412670766236366e-16,
+            "median": 0.9974,
+            "min": 0.9974,
+            "max": 0.9974
+          },
+          "deg_jaccard": {
+            "mean": 0.9948134849391582,
+            "std": 0.0,
+            "median": 0.9948134849391582,
+            "min": 0.9948134849391582,
+            "max": 0.9948134849391582
+          }
+        }
+      }
+    },
+    "stage1_only": {
+      "method": "stage1_only",
+      "per_condition": [
+        {
+          "perturbation": "IFNGR1",
+          "num_deg": 100,
+          "mse": 0.35125324776812517,
+          "pearson_delta": 0.23091029213502823,
+          "pearson_distance": 0.7690897078649718,
+          "edistance": 3.661295492956107,
+          "sym_kldiv": 0.9554797256602833,
+          "wasserstein": 83.51173439563021,
+          "deg_overlap_fraction": 0.22,
+          "deg_jaccard": 0.12359550561797752,
+          "n_imputed": 1341,
+          "n_stimulated": 1341
+        },
+        {
+          "perturbation": "IRF7",
+          "num_deg": 100,
+          "mse": 0.0023735429234214996,
+          "pearson_delta": 0.5274547132351596,
+          "pearson_distance": 0.4725452867648404,
+          "edistance": 0.057090452649324774,
+          "sym_kldiv": 41.05694395063821,
+          "wasserstein": 16.603450839390497,
+          "deg_overlap_fraction": 0.04,
+          "deg_jaccard": 0.02040816326530612,
+          "n_imputed": 614,
+          "n_stimulated": 614
+        },
+        {
+          "perturbation": "JAK2",
+          "num_deg": 100,
+          "mse": 0.4458395417598495,
+          "pearson_delta": 0.176414377357754,
+          "pearson_distance": 0.823585622642246,
+          "edistance": 4.625514933513186,
+          "sym_kldiv": 1.1902164668597477,
+          "wasserstein": 93.98902490592471,
+          "deg_overlap_fraction": 0.23,
+          "deg_jaccard": 0.12994350282485875,
+          "n_imputed": 1024,
+          "n_stimulated": 1024
+        },
+        {
+          "perturbation": "MYC",
+          "num_deg": 100,
+          "mse": 0.014928057814068524,
+          "pearson_delta": 0.21647778745052626,
+          "pearson_distance": 0.7835222125494737,
+          "edistance": 0.49628136664224254,
+          "sym_kldiv": 45.34605394712224,
+          "wasserstein": 4.292617786475294,
+          "deg_overlap_fraction": 0.01,
+          "deg_jaccard": 0.005025125628140704,
+          "n_imputed": 109,
+          "n_stimulated": 109
+        },
+        {
+          "perturbation": "NFKBIA",
+          "num_deg": 100,
+          "mse": 0.003076578775893749,
+          "pearson_delta": 0.7593824993581094,
+          "pearson_distance": 0.24061750064189058,
+          "edistance": 0.07212918787875999,
+          "sym_kldiv": 39.94755849741812,
+          "wasserstein": 38.52652457411796,
+          "deg_overlap_fraction": 0.22,
+          "deg_jaccard": 0.12359550561797752,
+          "n_imputed": 787,
+          "n_stimulated": 787
+        },
+        {
+          "perturbation": "IFNGR1",
+          "num_deg": 5000,
+          "mse": 0.010235984827557996,
+          "pearson_delta": 0.13248366373352338,
+          "pearson_distance": 0.8675163362664766,
+          "edistance": 1.9003225113860083,
+          "sym_kldiv": 36.72253139215563,
+          "wasserstein": null,
+          "deg_overlap_fraction": 0.9974,
+          "deg_jaccard": 0.9948134849391582,
+          "n_imputed": 1341,
+          "n_stimulated": 1341
+        },
+        {
+          "perturbation": "IRF7",
+          "num_deg": 5000,
+          "mse": 0.0009892247501479632,
+          "pearson_delta": 0.21774102850455057,
+          "pearson_distance": 0.7822589714954494,
+          "edistance": 0.5431943796980185,
+          "sym_kldiv": 37.95020446553141,
+          "wasserstein": null,
+          "deg_overlap_fraction": 0.9974,
+          "deg_jaccard": 0.9948134849391582,
+          "n_imputed": 614,
+          "n_stimulated": 614
+        },
+        {
+          "perturbation": "JAK2",
+          "num_deg": 5000,
+          "mse": 0.013392253288392234,
+          "pearson_delta": 0.08497166002596168,
+          "pearson_distance": 0.9150283399740383,
+          "edistance": 2.710110561147104,
+          "sym_kldiv": 37.33521149180463,
+          "wasserstein": null,
+          "deg_overlap_fraction": 0.9974,
+          "deg_jaccard": 0.9948134849391582,
+          "n_imputed": 1024,
+          "n_stimulated": 1024
+        },
+        {
+          "perturbation": "MYC",
+          "num_deg": 5000,
+          "mse": 0.005517780184830837,
+          "pearson_delta": 0.06362231048594658,
+          "pearson_distance": 0.9363776895140534,
+          "edistance": 1.1894128083298199,
+          "sym_kldiv": 41.71757971878458,
+          "wasserstein": null,
+          "deg_overlap_fraction": 0.9974,
+          "deg_jaccard": 0.9948134849391582,
+          "n_imputed": 109,
+          "n_stimulated": 109
+        },
+        {
+          "perturbation": "NFKBIA",
+          "num_deg": 5000,
+          "mse": 0.0007153242023208962,
+          "pearson_delta": 0.33704804465409277,
+          "pearson_distance": 0.6629519553459072,
+          "edistance": 0.5219612534417273,
+          "sym_kldiv": 37.501259665182715,
+          "wasserstein": null,
+          "deg_overlap_fraction": 0.9974,
+          "deg_jaccard": 0.9948134849391582,
+          "n_imputed": 787,
+          "n_stimulated": 787
+        }
+      ],
+      "aggregates": {
+        "100": {
+          "n_conditions": 5,
+          "mse": {
+            "mean": 0.16349419380827168,
+            "std": 0.21721989433076724,
+            "median": 0.014928057814068524,
+            "min": 0.0023735429234214996,
+            "max": 0.4458395417598495
+          },
+          "pearson_delta": {
+            "mean": 0.3821279339073155,
+            "std": 0.25301467027420976,
+            "median": 0.23091029213502823,
+            "min": 0.176414377357754,
+            "max": 0.7593824993581094
+          },
+          "pearson_distance": {
+            "mean": 0.6178720660926845,
+            "std": 0.25301467027420976,
+            "median": 0.7690897078649718,
+            "min": 0.24061750064189058,
+            "max": 0.823585622642246
+          },
+          "edistance": {
+            "mean": 1.7824622867279243,
+            "std": 2.1891420239023747,
+            "median": 0.49628136664224254,
+            "min": 0.057090452649324774,
+            "max": 4.625514933513186
+          },
+          "sym_kldiv": {
+            "mean": 25.699250517539717,
+            "std": 22.571092441293214,
+            "median": 39.94755849741812,
+            "min": 0.9554797256602833,
+            "max": 45.34605394712224
+          },
+          "deg_overlap_fraction": {
+            "mean": 0.144,
+            "std": 0.10922453936730518,
+            "median": 0.22,
+            "min": 0.01,
+            "max": 0.23
+          },
+          "deg_jaccard": {
+            "mean": 0.08051356059085213,
+            "std": 0.06218237243117821,
+            "median": 0.12359550561797752,
+            "min": 0.005025125628140704,
+            "max": 0.12994350282485875
+          },
+          "wasserstein": {
+            "mean": 47.384670500307735,
+            "std": 39.87482236767986,
+            "median": 38.52652457411796,
+            "min": 4.292617786475294,
+            "max": 93.98902490592471
+          }
+        },
+        "5000": {
+          "n_conditions": 5,
+          "mse": {
+            "mean": 0.006170113450649986,
+            "std": 0.005606078978435684,
+            "median": 0.005517780184830837,
+            "min": 0.0007153242023208962,
+            "max": 0.013392253288392234
+          },
+          "pearson_delta": {
+            "mean": 0.167173341480815,
+            "std": 0.11191270252461963,
+            "median": 0.13248366373352338,
+            "min": 0.06362231048594658,
+            "max": 0.33704804465409277
+          },
+          "pearson_distance": {
+            "mean": 0.832826658519185,
+            "std": 0.11191270252461963,
+            "median": 0.8675163362664766,
+            "min": 0.6629519553459072,
+            "max": 0.9363776895140534
+          },
+          "edistance": {
+            "mean": 1.3730003028005355,
+            "std": 0.9370808738202226,
+            "median": 1.1894128083298199,
+            "min": 0.5219612534417273,
+            "max": 2.710110561147104
+          },
+          "sym_kldiv": {
+            "mean": 38.24535734669179,
+            "std": 1.990256839526206,
+            "median": 37.501259665182715,
+            "min": 36.72253139215563,
+            "max": 41.71757971878458
+          },
+          "deg_overlap_fraction": {
+            "mean": 0.9974000000000001,
+            "std": 1.2412670766236366e-16,
+            "median": 0.9974,
+            "min": 0.9974,
+            "max": 0.9974
+          },
+          "deg_jaccard": {
+            "mean": 0.9948134849391582,
+            "std": 0.0,
+            "median": 0.9948134849391582,
+            "min": 0.9948134849391582,
+            "max": 0.9948134849391582
+          }
+        }
+      }
+    },
+    "cellgemma_decoder": {
+      "method": "cellgemma_decoder",
+      "per_condition": [
+        {
+          "perturbation": "IFNGR1",
+          "num_deg": 100,
+          "mse": 0.35834924893524706,
+          "pearson_delta": 0.10303839477664001,
+          "pearson_distance": 0.89696160522336,
+          "edistance": 3.7178092542791283,
+          "sym_kldiv": 0.9628850189699703,
+          "wasserstein": 90.04474796267783,
+          "deg_overlap_fraction": 0.22,
+          "deg_jaccard": 0.12359550561797752,
+          "n_imputed": 1341,
+          "n_stimulated": 1341
+        },
+        {
+          "perturbation": "IRF7",
+          "num_deg": 100,
+          "mse": 0.0017931656988505102,
+          "pearson_delta": 0.7054623532802269,
+          "pearson_distance": 0.2945376467197731,
+          "edistance": 0.048340192743720145,
+          "sym_kldiv": 41.04778801040214,
+          "wasserstein": 17.03290533878333,
+          "deg_overlap_fraction": 0.04,
+          "deg_jaccard": 0.02040816326530612,
+          "n_imputed": 614,
+          "n_stimulated": 614
+        },
+        {
+          "perturbation": "JAK2",
+          "num_deg": 100,
+          "mse": 0.44953676287626165,
+          "pearson_delta": 0.12875155207326405,
+          "pearson_distance": 0.871248447926736,
+          "edistance": 4.660963929068602,
+          "sym_kldiv": 1.1812219426282438,
+          "wasserstein": 89.44297760589896,
+          "deg_overlap_fraction": 0.23,
+          "deg_jaccard": 0.12994350282485875,
+          "n_imputed": 1024,
+          "n_stimulated": 1024
+        },
+        {
+          "perturbation": "MYC",
+          "num_deg": 100,
+          "mse": 0.016172317679846438,
+          "pearson_delta": -0.08545089435969411,
+          "pearson_distance": 1.085450894359694,
+          "edistance": 0.5221727389236648,
+          "sym_kldiv": 45.188066323747655,
+          "wasserstein": 4.708048365596868,
+          "deg_overlap_fraction": 0.02,
+          "deg_jaccard": 0.010101010101010102,
+          "n_imputed": 109,
+          "n_stimulated": 109
+        },
+        {
+          "perturbation": "NFKBIA",
+          "num_deg": 100,
+          "mse": 0.0032414084397831026,
+          "pearson_delta": 0.7293242462292507,
+          "pearson_distance": 0.27067575377074926,
+          "edistance": 0.07272131772793333,
+          "sym_kldiv": 39.996135221377266,
+          "wasserstein": 37.77031055909609,
+          "deg_overlap_fraction": 0.22,
+          "deg_jaccard": 0.12359550561797752,
+          "n_imputed": 787,
+          "n_stimulated": 787
+        },
+        {
+          "perturbation": "IFNGR1",
+          "num_deg": 5000,
+          "mse": 0.010154376230442325,
+          "pearson_delta": 0.13689008566999128,
+          "pearson_distance": 0.8631099143300087,
+          "edistance": 1.8921410160981509,
+          "sym_kldiv": 36.72265042271119,
+          "wasserstein": null,
+          "deg_overlap_fraction": 0.9974,
+          "deg_jaccard": 0.9948134849391582,
+          "n_imputed": 1341,
+          "n_stimulated": 1341
+        },
+        {
+          "perturbation": "IRF7",
+          "num_deg": 5000,
+          "mse": 0.0005141103346952343,
+          "pearson_delta": 0.30864508489848397,
+          "pearson_distance": 0.691354915101516,
+          "edistance": 0.45561702724443265,
+          "sym_kldiv": 37.95322946993453,
+          "wasserstein": null,
+          "deg_overlap_fraction": 0.9974,
+          "deg_jaccard": 0.9948134849391582,
+          "n_imputed": 614,
+          "n_stimulated": 614
+        },
+        {
+          "perturbation": "JAK2",
+          "num_deg": 5000,
+          "mse": 0.012840500103398466,
+          "pearson_delta": 0.10822886893533634,
+          "pearson_distance": 0.8917711310646637,
+          "edistance": 2.569585092592341,
+          "sym_kldiv": 37.346375389195146,
+          "wasserstein": null,
+          "deg_overlap_fraction": 0.9974,
+          "deg_jaccard": 0.9948134849391582,
+          "n_imputed": 1024,
+          "n_stimulated": 1024
+        },
+        {
+          "perturbation": "MYC",
+          "num_deg": 5000,
+          "mse": 0.0036069734916603217,
+          "pearson_delta": 0.09250153986477572,
+          "pearson_distance": 0.9074984601352243,
+          "edistance": 0.8954142255819022,
+          "sym_kldiv": 41.148688957072245,
+          "wasserstein": null,
+          "deg_overlap_fraction": 0.9974,
+          "deg_jaccard": 0.9948134849391582,
+          "n_imputed": 109,
+          "n_stimulated": 109
+        },
+        {
+          "perturbation": "NFKBIA",
+          "num_deg": 5000,
+          "mse": 0.0004140199437448806,
+          "pearson_delta": 0.47535973182216584,
+          "pearson_distance": 0.5246402681778342,
+          "edistance": 0.46246222346107047,
+          "sym_kldiv": 37.49965095030113,
+          "wasserstein": null,
+          "deg_overlap_fraction": 0.9974,
+          "deg_jaccard": 0.9948134849391582,
+          "n_imputed": 787,
+          "n_stimulated": 787
+        }
+      ],
+      "aggregates": {
+        "100": {
+          "n_conditions": 5,
+          "mse": {
+            "mean": 0.16581858072599776,
+            "std": 0.21982592138487542,
+            "median": 0.016172317679846438,
+            "min": 0.0017931656988505102,
+            "max": 0.44953676287626165
+          },
+          "pearson_delta": {
+            "mean": 0.31622513039993755,
+            "std": 0.37553130723600986,
+            "median": 0.12875155207326405,
+            "min": -0.08545089435969411,
+            "max": 0.7293242462292507
+          },
+          "pearson_distance": {
+            "mean": 0.6837748696000625,
+            "std": 0.37553130723600986,
+            "median": 0.871248447926736,
+            "min": 0.27067575377074926,
+            "max": 1.085450894359694
+          },
+          "edistance": {
+            "mean": 1.8044014865486098,
+            "std": 2.2106365774109964,
+            "median": 0.5221727389236648,
+            "min": 0.048340192743720145,
+            "max": 4.660963929068602
+          },
+          "sym_kldiv": {
+            "mean": 25.675219303425052,
+            "std": 22.543353081982257,
+            "median": 39.996135221377266,
+            "min": 0.9628850189699703,
+            "max": 45.188066323747655
+          },
+          "deg_overlap_fraction": {
+            "mean": 0.146,
+            "std": 0.10620734437881403,
+            "median": 0.22,
+            "min": 0.02,
+            "max": 0.23
+          },
+          "deg_jaccard": {
+            "mean": 0.08152873748542602,
+            "std": 0.060664776224362,
+            "median": 0.12359550561797752,
+            "min": 0.010101010101010102,
+            "max": 0.12994350282485875
+          },
+          "wasserstein": {
+            "mean": 47.79979796641062,
+            "std": 40.07144055916405,
+            "median": 37.77031055909609,
+            "min": 4.708048365596868,
+            "max": 90.04474796267783
+          }
+        },
+        "5000": {
+          "n_conditions": 5,
+          "mse": {
+            "mean": 0.005505996020788246,
+            "std": 0.005697714856626017,
+            "median": 0.0036069734916603217,
+            "min": 0.0004140199437448806,
+            "max": 0.012840500103398466
+          },
+          "pearson_delta": {
+            "mean": 0.2243250622381506,
+            "std": 0.16479450372539545,
+            "median": 0.13689008566999128,
+            "min": 0.09250153986477572,
+            "max": 0.47535973182216584
+          },
+          "pearson_distance": {
+            "mean": 0.7756749377618494,
+            "std": 0.16479450372539545,
+            "median": 0.8631099143300087,
+            "min": 0.5246402681778342,
+            "max": 0.9074984601352243
+          },
+          "edistance": {
+            "mean": 1.2550439169955794,
+            "std": 0.9394830791389681,
+            "median": 0.8954142255819022,
+            "min": 0.45561702724443265,
+            "max": 2.569585092592341
+          },
+          "sym_kldiv": {
+            "mean": 38.134119037842844,
+            "std": 1.7418155969631308,
+            "median": 37.49965095030113,
+            "min": 36.72265042271119,
+            "max": 41.148688957072245
+          },
+          "deg_overlap_fraction": {
+            "mean": 0.9974000000000001,
+            "std": 1.2412670766236366e-16,
+            "median": 0.9974,
+            "min": 0.9974,
+            "max": 0.9974
+          },
+          "deg_jaccard": {
+            "mean": 0.9948134849391582,
+            "std": 0.0,
+            "median": 0.9948134849391582,
+            "min": 0.9948134849391582,
+            "max": 0.9948134849391582
+          }
+        }
+      }
+    }
+  }
+}
