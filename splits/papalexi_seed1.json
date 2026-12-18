@@ -1,0 +1,79 @@
+{
+  "benchmark": "scPerturBench",
+  "dataset": "Papalexi",
+  "dataset_key": "papalexi",
+  "split_id": "papalexi_seed1",
+  "split_type": "GEARS simulation (train_gene_set_size=0.8, val_gene_set_size=0.9)",
+  "seed": 1,
+  "created_utc": "2026-12-18T06:48:07Z",
+  "modality": "CRISPR knockout",
+  "modality_caveat": "Papalexi 2021 is an ECCITE-seq CRISPR knockout screen in THP-1 cells, while CellGemma's genetic prompt interface only exposes 'Gene knockdown: <kg sentence>'. We therefore describe all perturbations in the CellGemma knockdown text format; this modality approximation is a caveat for interpretation.",
+  "extra_caveats": [
+    "Papalexi's allowed GEARS perturbation set is small: 21 target genes after the default GO/essential-gene filter (14 train / 2 val / 5 test), so fewer than 20 train perturbations exist; all non-test allowed perturbations are generated.",
+    "The train-split target MARCH8 is absent from kg_sentences.json; its prompt uses the explicit fallback text 'Gene knockdown: MARCH8' and is excluded from no evaluation test set (all 5 test targets have KG sentences)."
+  ],
+  "source": {
+    "figshare_url": "https://ndownloader.figshare.com/files/51510116",
+    "figshare_doi": "10.6084/m9.figshare.28147883",
+    "zenodo_record": "14638780",
+    "scperturbench_commit": "63fd9b95071b894c4f39c8f7eb2bd42ca9a70a77",
+    "h5ad_sha256": "7a6d47124a06c14da4410b62be7904dbef4a3d0b8713394061def2a8ff1b728f",
+    "h5ad_gz_sha256": "8eeeaa45d86a1cad05e977b82988fac4698d58767e2944737f308d983e2f7d26",
+    "gene2go_all_sha256": "f145c5e84a53048d87942a417d870a4f2d8db50200b96e492b358c13aba8c771",
+    "essential_all_data_pert_genes_sha256": "46c3dfe354d8ad5c0da22c69f3d0ca451987b1a61ed9d984279b22b9565ff8d7"
+  },
+  "preprocessing_filter": {
+    "gears_default_pert_graph": "essential_all_data_pert_genes intersected with gene2go_all",
+    "excluded_genes": [
+      "CAV1",
+      "CD86",
+      "PDCD1LG2",
+      "TNFRSF14"
+    ],
+    "n_target_genes_raw": 25,
+    "n_target_genes_allowed": 21
+  },
+  "counts": {
+    "train": 14,
+    "val": 2,
+    "test": 5
+  },
+  "official_seed1_test_verification": {
+    "matches_committed_results": true,
+    "test_genes": [
+      "IFNGR1",
+      "IRF7",
+      "JAK2",
+      "MYC",
+      "NFKBIA"
+    ]
+  },
+  "split_sha256": "7ac139705369cfae4956644aa2d7d3759626cef0cd8ff4edc66bdd1813c77006",
+  "train": [
+    "ATF2",
+    "BRD4",
+    "CMTM6",
+    "CUL3",
+    "ETV7",
+    "IRF1",
+    "MARCH8",
+    "POU2F2",
+    "SMAD4",
+    "SPI1",
+    "STAT2",
+    "STAT3",
+    "STAT5A",
+    "UBE2L6"
+  ],
+  "val": [
+    "IFNGR2",
+    "STAT1"
+  ],
+  "test": [
+    "IFNGR1",
+    "IRF7",
+    "JAK2",
+    "MYC",
+    "NFKBIA"
+  ]
+}

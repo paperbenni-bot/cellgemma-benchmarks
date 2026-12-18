@@ -48,9 +48,15 @@ def build_prompt(
     )
 
 
-def perturbation_text(target_gene: str, kg_sentences: dict[str, str]) -> str:
+def perturbation_text(
+    target_gene: str,
+    kg_sentences: dict[str, str],
+    allow_symbol_fallback: bool = False,
+) -> str:
     gene = target_gene.upper()
     if gene not in kg_sentences:
+        if allow_symbol_fallback:
+            return f"Gene knockdown: {gene}"
         raise KeyError(f"target gene {target_gene!r} missing from kg_sentences.json")
     return f"Gene knockdown: {kg_sentences[gene].strip()}"
 
@@ -114,6 +120,7 @@ class ConditionPrompt:
     perturbation_text: str
     source_sha256: str
     mean_global_sha256: str
+    used_kg_fallback: bool = False
 
 
 def make_condition_prompt(
@@ -122,8 +129,11 @@ def make_condition_prompt(
     ctrl_expr: np.ndarray,
     baseline_expr: np.ndarray,
     kg_sentences: dict[str, str],
+    allow_symbol_fallback: bool = False,
 ) -> ConditionPrompt:
-    ptext = perturbation_text(target_gene, kg_sentences)
+    ptext = perturbation_text(
+        target_gene, kg_sentences, allow_symbol_fallback=allow_symbol_fallback
+    )
     prompt = build_prompt(ptext, gene_symbols, ctrl_expr, baseline_expr)
     wrapped = prompt_wrapper(prompt)
     source = top_genes(ctrl_expr, gene_symbols)
@@ -136,6 +146,7 @@ def make_condition_prompt(
         perturbation_text=ptext,
         source_sha256=sha256_text(source),
         mean_global_sha256=sha256_text(mean_global),
+        used_kg_fallback=target_gene.upper() not in kg_sentences,
     )
 
 

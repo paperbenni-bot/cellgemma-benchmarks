@@ -1,0 +1,99 @@
+{
+  "created_utc": "2026-12-18T06:48:11Z",
+  "preregistration": "frozen before Stage-1 generation",
+  "dataset": "Papalexi",
+  "dataset_key": "papalexi",
+  "modality": "CRISPR knockout",
+  "modality_caveat": "Papalexi 2021 is an ECCITE-seq CRISPR knockout screen in THP-1 cells, while CellGemma's genetic prompt interface only exposes 'Gene knockdown: <kg sentence>'. We therefore describe all perturbations in the CellGemma knockdown text format; this modality approximation is a caveat for interpretation.",
+  "extra_caveats": [
+    "Papalexi's allowed GEARS perturbation set is small: 21 target genes after the default GO/essential-gene filter (14 train / 2 val / 5 test), so fewer than 20 train perturbations exist; all non-test allowed perturbations are generated.",
+    "The train-split target MARCH8 is absent from kg_sentences.json; its prompt uses the explicit fallback text 'Gene knockdown: MARCH8' and is excluded from no evaluation test set (all 5 test targets have KG sentences)."
+  ],
+  "split_id": "papalexi_seed1",
+  "split_path": "splits/papalexi_seed1.json",
+  "split_sha256": "7ac139705369cfae4956644aa2d7d3759626cef0cd8ff4edc66bdd1813c77006",
+  "dataset_sha256": "7a6d47124a06c14da4410b62be7904dbef4a3d0b8713394061def2a8ff1b728f",
+  "model": "cellgemma/cellgemma-e4b",
+  "stage1_settings": {
+    "temperature": 0.7,
+    "top_p": 0.95,
+    "top_k": 64,
+    "max_new_tokens_full": 8192,
+    "draws_per_condition_first_slice": 1,
+    "stop": [
+      "<turn|>",
+      "<eos>"
+    ],
+    "bifrost_url": "http://127.0.0.1:8081/v1/completions"
+  },
+  "targets": {
+    "test_perturbations": [
+      "IFNGR1",
+      "IRF7",
+      "JAK2",
+      "MYC",
+      "NFKBIA"
+    ],
+    "decoder_train_perturbations": [
+      "ATF2",
+      "BRD4",
+      "CMTM6",
+      "CUL3",
+      "ETV7",
+      "IRF1",
+      "MARCH8",
+      "POU2F2",
+      "SMAD4",
+      "SPI1",
+      "STAT2",
+      "STAT3",
+      "STAT5A",
+      "UBE2L6"
+    ],
+    "extra_prompt_perturbations": [
+      "IFNGR2",
+      "STAT1"
+    ],
+    "decoder_train_selection": "first up to 20 alphabetically from GEARS seed-1 train split (deterministic); if train has fewer, include val-split perturbations only as extra non-test prompts, never in the decoder fit",
+    "requested_decoder_train_count": 20,
+    "n_decoder_train_conditions": 14,
+    "decoder_train_shortfall": 4,
+    "kg_missing_prompt_genes": [
+      "MARCH8"
+    ],
+    "kg_fallback_genes": [
+      "MARCH8"
+    ]
+  },
+  "leakage_controls": {
+    "split_seed": 1,
+    "split_type": "GEARS simulation train_gene_set_size=0.8 / val 0.9 (exactly reproduced and verified against committed seed-1 results test set)",
+    "mean_shift_prior": "equal-weight mean of per-perturbation deltas over the seed-1 train split only; no shipped mean_delta_global.json",
+    "decoder": "freshly trained ExpressionDecoder on generated Stage-1 outputs for training perturbations only; no shipped decoder weights",
+    "test_labels_used_for_fitting_or_tuning": false,
+    "source_profile": "control pseudobulk mean log1p expression (2000 cells)"
+  },
+  "baselines": [
+    "control/no-change",
+    "train-only mean-shift (prompt prior)",
+    "train mean expression",
+    "scPerturBench committed baseline rows: trainMean, baseReg, baseMLP, linearModel, GEARS, baseControl, scGPT, ..."
+  ],
+  "primary_metrics": [
+    "MSE (single-cell distribution metric, top-100 and top-5000 DEG subsets)",
+    "Pearson delta (correlation; 1 - pearson_distance)",
+    "E-distance",
+    "Wasserstein distance (top-100 DEG subset; adapted subsampling documented)",
+    "symmetric KL (log2(raw + 1))",
+    "Common-DEGs overlap@100 / overlap@5000"
+  ],
+  "also_report": [
+    "Stage-1-only rank-weight residual diagnostic",
+    "Stage-1 + train-only decoder",
+    "per-perturbation metrics and aggregate mean",
+    "prompt/token parsing diagnostics"
+  ],
+  "evaluator_adaptation_policy": "Port/adapt scPerturBench calPerformance_genetic.py + pertpy Distance definitions; label adapted metrics if subsampling/scoring differs from upstream; verify against committed baseline rows where feasible.",
+  "generation_order": "test perturbations, deterministic train perturbations, and any extra non-test prompts; sequential single-slot Bifrost requests; resumable JSON checkpoints per prompt",
+  "first_slice_expected_generations": 21
+}

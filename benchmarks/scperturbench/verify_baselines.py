@@ -2,14 +2,17 @@
 
 from __future__ import annotations
 
+import argparse
 import json
+from pathlib import Path
 from typing import Any
 
 import numpy as np
 import pandas as pd
 
-from .config import ARTIFACTS_DIR, REPORTS_DIR, SPLIT_ID, SPLITS_DIR
-from .data import dense_x, get_gene_symbols, load_adamson
+from .config import ARTIFACTS_DIR, REPORTS_DIR, SPLITS_DIR
+from .data import dense_x, get_gene_symbols, load_dataset
+from .datasets import get_dataset_spec
 from .evaluate import evaluate_method
 from .generate import load_split
 from .metrics import compute_deg_lists
@@ -17,10 +20,15 @@ from .prompts import save_json
 
 
 def main() -> None:
-    split = load_split(SPLITS_DIR / f"{SPLIT_ID}.json")
-    artifact_dir = ARTIFACTS_DIR / SPLIT_ID
-    h5ad_path = ARTIFACTS_DIR / "adamson" / "Adamson.h5ad"
-    adata = load_adamson(h5ad_path)
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--dataset", default="adamson", choices=["adamson", "papalexi", "frangieh"])
+    parser.add_argument("--artifacts", default=str(ARTIFACTS_DIR))
+    args = parser.parse_args()
+    spec = get_dataset_spec(args.dataset)
+    artifacts_dir = Path(args.artifacts)
+    split = load_split(SPLITS_DIR / f"{spec.split_id}.json")
+    artifact_dir = artifacts_dir / spec.split_id
+    adata = load_dataset(spec, spec.h5ad_path(artifacts_dir))
     _ = get_gene_symbols(adata)
     ctrl_mean = np.load(artifact_dir / "ctrl_mean.npy")
     baseline_expr = np.load(artifact_dir / "baseline_expr.npy")
@@ -55,9 +63,11 @@ def main() -> None:
         print("evaluating baseline", method, flush=True)
         res = evaluate_method(method, preds, adata, split, deg_lists, control_std)
         results[method] = res["aggregates"]
-    reference_path = ARTIFACTS_DIR / "reference" / "all_dataset_genetic_seed1.csv"
+    reference_path = artifacts_dir / "reference" / "all_dataset_genetic_seed1.csv"
     reference = pd.read_csv(reference_path)
-    ref = reference[(reference["DataSet"] == "Adamson") & (reference["seed"] == 1)]
+    ref = reference[
+        (reference["DataSet"] == spec.reference_dataset_name) & (reference["seed"] == 1)
+    ]
     comparison: dict[str, Any] = {}
     official_names = {
         "control": "baseControl",
@@ -103,7 +113,8 @@ def main() -> None:
             comparison[f"{method}_deg{num_deg}"] = comp
     official = sorted(ref["perturb"].unique().tolist())
     output = {
-        "split_id": SPLIT_ID,
+        "split_id": spec.split_id,
+        "dataset": spec.display_name,
         "split_sha256": split["split_sha256"],
         "official_seed1_test_genes": official,
         "reference_rows_available": len(ref),
@@ -112,8 +123,8 @@ def main() -> None:
         "notes": {
             "pearson_note": (
                 "scPerturBench Results/all_dataset 'cor'/pearson_distance values appear to be "
-                "Pearson correlation coefficients (negative values occur; baseControl ~0.03); "
-                "our pearson_delta is correlation, our pearson_distance = 1 - correlation."
+                "Pearson correlation coefficients (negative values occur); our pearson_delta "
+                "is correlation, our pearson_distance = 1 - correlation."
             ),
             "synthetic_draws": (
                 "Our synthetic cells use seeded RNG; official generateExp was unseeded."
@@ -127,7 +138,7 @@ def main() -> None:
         },
     }
     REPORTS_DIR.mkdir(parents=True, exist_ok=True)
-    save_json(REPORTS_DIR / f"scperturbench_{SPLIT_ID}_baseline_verification.json", output)
+    save_json(REPORTS_DIR / f"scperturbench_{spec.split_id}_baseline_verification.json", output)
     print(json.dumps(comparison, indent=2))
 
 

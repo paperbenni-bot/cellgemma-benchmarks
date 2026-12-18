@@ -13,9 +13,7 @@ import numpy as np
 
 from .config import (
     ARTIFACTS_DIR,
-    DATASET_NAME,
     SCPERTURBENCH_SEED1_RESULTS_URL,
-    SPLIT_ID,
     SPLIT_SEED,
     SPLITS_DIR,
     TRAIN_GENE_SET_SIZE,
@@ -23,12 +21,13 @@ from .config import (
 )
 from .data import (
     download_file,
-    ensure_adamson_h5ad,
+    ensure_dataset_h5ad,
     ensure_gears_cache,
     get_target_genes,
-    load_adamson,
+    load_dataset,
     sha256_file,
 )
+from .datasets import ADAMSON, DatasetSpec
 
 
 def _load_pickle(path: Path) -> Any:
@@ -56,15 +55,7 @@ def gears_simulation_split(
     train_gene_set_size: float = 0.8,
     val_gene_set_size: float = 0.9,
 ) -> dict[str, list[str]]:
-    """Replicate GEARS PertData.prepare_split('simulation', train_gene_set_size=.8).
-
-    GEARS represents single perturbations as ``GENE+ctrl``; after filtering to the
-    default perturbation graph (essential_all_data_pert_genes intersected with
-    gene2go), the first call draws a train gene set of size
-    ``int(n * train_gene_set_size)`` with ``np.random.seed(seed)``, the remainder
-    is test. A second call on the training set draws ``int(n_train *
-    val_gene_set_size)`` for train, remainder for val.
-    """
+    """Replicate GEARS PertData.prepare_split('simulation', train_gene_set_size=.8)."""
     genes = np.unique(np.asarray(allowed_genes, dtype=str))
     if len(genes) == 0:
         raise ValueError("no allowed target genes")
@@ -95,22 +86,28 @@ def canonical_split_hash(split: dict[str, Any]) -> str:
     return hashlib.sha256(raw).hexdigest()
 
 
-def official_adamson_seed1_test_genes(cache_dir: Path | None = None) -> list[str]:
+def official_seed1_test_genes(
+    spec: DatasetSpec = ADAMSON, cache_dir: Path | None = None
+) -> list[str]:
     base = cache_dir or (ARTIFACTS_DIR / "reference")
     path = base / "all_dataset_genetic_seed1.csv"
     download_file(SCPERTURBENCH_SEED1_RESULTS_URL, path)
     import pandas as pd
 
     frame = pd.read_csv(path)
-    subset = frame[(frame["DataSet"] == DATASET_NAME) & (frame["seed"] == SPLIT_SEED)]
-    genes = sorted(str(x) for x in subset["perturb"].unique().tolist())
-    return genes
+    subset = frame[
+        (frame["DataSet"] == spec.reference_dataset_name) & (frame["seed"] == SPLIT_SEED)
+    ]
+    return sorted(str(x) for x in subset["perturb"].unique().tolist())
 
 
-def build_and_freeze_split() -> dict[str, Any]:
-    h5ad_path = ensure_adamson_h5ad()
+def build_and_freeze_split(
+    spec: DatasetSpec = ADAMSON, artifacts_dir: Path | None = None
+) -> dict[str, Any]:
+    base = artifacts_dir or ARTIFACTS_DIR
+    h5ad_path = ensure_dataset_h5ad(spec, base)
     gene2go_path, essential_path = ensure_gears_cache()
-    adata = load_adamson(h5ad_path)
+    adata = load_dataset(spec, h5ad_path)
     targets = get_target_genes(adata)
     keep, excluded = allowed_target_genes(targets, gene2go_path, essential_path)
     split = gears_simulation_split(
@@ -119,7 +116,7 @@ def build_and_freeze_split() -> dict[str, Any]:
         train_gene_set_size=TRAIN_GENE_SET_SIZE,
         val_gene_set_size=VAL_GENE_SET_SIZE,
     )
-    official_test = official_adamson_seed1_test_genes()
+    official_test = official_seed1_test_genes(spec)
     test_matches = split["test"] == official_test
     if not test_matches:
         raise RuntimeError(
@@ -127,23 +124,25 @@ def build_and_freeze_split() -> dict[str, Any]:
             f"{split['test']} vs {official_test}"
         )
     split_hash = canonical_split_hash(split)
+    gz_path = spec.gz_path(base)
     manifest: dict[str, Any] = {
         "benchmark": "scPerturBench",
-        "dataset": DATASET_NAME,
-        "split_id": SPLIT_ID,
+        "dataset": spec.display_name,
+        "dataset_key": spec.key,
+        "split_id": spec.split_id,
         "split_type": "GEARS simulation (train_gene_set_size=0.8, val_gene_set_size=0.9)",
         "seed": SPLIT_SEED,
         "created_utc": datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "modality": spec.modality,
+        "modality_caveat": spec.modality_caveat,
+        "extra_caveats": list(spec.extra_caveats),
         "source": {
-            "figshare_doi": "10.6084/m9.figshare.28147883",
-            "zenodo_record": "14638780",
+            "figshare_url": spec.figshare_url,
+            "figshare_doi": spec.figshare_doi,
+            "zenodo_record": spec.zenodo_record,
             "scperturbench_commit": "63fd9b95071b894c4f39c8f7eb2bd42ca9a70a77",
-            "adamson_h5ad_sha256": sha256_file(h5ad_path),
-            "adamson_h5ad_gz_sha256": (
-                sha256_file(h5ad_path.parents[1] / "Adamson.h5ad.gz")
-                if (h5ad_path.parents[1] / "Adamson.h5ad.gz").exists()
-                else None
-            ),
+            "h5ad_sha256": sha256_file(h5ad_path),
+            "h5ad_gz_sha256": sha256_file(gz_path) if gz_path.exists() else None,
             "gene2go_all_sha256": sha256_file(gene2go_path),
             "essential_all_data_pert_genes_sha256": sha256_file(essential_path),
         },
@@ -170,6 +169,6 @@ def build_and_freeze_split() -> dict[str, Any]:
         "test": split["test"],
     }
     SPLITS_DIR.mkdir(parents=True, exist_ok=True)
-    out = SPLITS_DIR / f"{SPLIT_ID}.json"
+    out = SPLITS_DIR / f"{spec.split_id}.json"
     out.write_text(json.dumps(manifest, indent=2, sort_keys=False) + "\n", encoding="utf-8")
     return manifest

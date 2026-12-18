@@ -14,11 +14,11 @@ import anndata as ad
 import numpy as np
 
 from .config import (
-    ADAMSON_FIGSHARE_URL,
     ARTIFACTS_DIR,
     GEARS_ESSENTIAL_PERT_GENES_URL,
     GEARS_GENE2GO_URL,
 )
+from .datasets import ADAMSON, DatasetSpec
 
 
 def sha256_file(path: Path) -> str:
@@ -50,13 +50,13 @@ def ensure_gears_cache(cache_dir: Path | None = None) -> tuple[Path, Path]:
     return gene2go, essential
 
 
-def ensure_adamson_h5ad(artifacts_dir: Path | None = None) -> Path:
+def ensure_dataset_h5ad(spec: DatasetSpec = ADAMSON, artifacts_dir: Path | None = None) -> Path:
     base = artifacts_dir or ARTIFACTS_DIR
-    gz_path = base / "Adamson.h5ad.gz"
-    h5ad_path = base / "adamson" / "Adamson.h5ad"
+    gz_path = spec.gz_path(base)
+    h5ad_path = spec.h5ad_path(base)
     if h5ad_path.exists() and h5ad_path.stat().st_size > 0:
         return h5ad_path
-    download_file(ADAMSON_FIGSHARE_URL, gz_path)
+    download_file(spec.figshare_url, gz_path)
     h5ad_path.parent.mkdir(parents=True, exist_ok=True)
     tmp = h5ad_path.with_suffix(".h5ad.tmp")
     with gzip.open(gz_path, "rb") as src, tmp.open("wb") as dst:
@@ -65,12 +65,20 @@ def ensure_adamson_h5ad(artifacts_dir: Path | None = None) -> Path:
     return h5ad_path
 
 
-def load_adamson(path: Path | None = None) -> ad.AnnData:
-    h5ad_path = path or ensure_adamson_h5ad()
+def ensure_adamson_h5ad(artifacts_dir: Path | None = None) -> Path:
+    return ensure_dataset_h5ad(ADAMSON, artifacts_dir)
+
+
+def load_dataset(spec: DatasetSpec = ADAMSON, path: Path | None = None) -> ad.AnnData:
+    h5ad_path = path or ensure_dataset_h5ad(spec)
     adata = ad.read_h5ad(h5ad_path)
     if not isinstance(adata, ad.AnnData):
         raise TypeError("expected AnnData")
     return adata
+
+
+def load_adamson(path: Path | None = None) -> ad.AnnData:
+    return load_dataset(ADAMSON, path)
 
 
 def load_kg_sentences(path: Path) -> dict[str, str]:

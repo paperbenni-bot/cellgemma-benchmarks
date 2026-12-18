@@ -1,4 +1,4 @@
-"""Train the train-only decoder and evaluate the Adamson seed-1 slice."""
+"""Train the train-only decoder and evaluate a scPerturBench genetic slice."""
 
 from __future__ import annotations
 
@@ -17,15 +17,15 @@ import pandas as pd
 from .config import (
     ARTIFACTS_DIR,
     REPORTS_DIR,
-    SPLIT_ID,
     SPLITS_DIR,
 )
 from .data import (
     condition_means,
     dense_x,
     get_gene_symbols,
-    load_adamson,
+    load_dataset,
 )
+from .datasets import get_dataset_spec
 from .decoder import (
     build_training_instances,
     reconstruct_with_decoder,
@@ -248,18 +248,21 @@ def evaluate_method(
 
 def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--split", type=Path, default=SPLITS_DIR / f"{SPLIT_ID}.json")
+    parser.add_argument("--dataset", default="adamson", choices=["adamson", "papalexi", "frangieh"])
+    parser.add_argument("--split", type=Path, default=None)
     parser.add_argument("--artifacts", type=Path, default=ARTIFACTS_DIR)
     parser.add_argument("--decoder-train-count", type=int, default=20)
     parser.add_argument("--generation-kind", default="full")
     parser.add_argument("--write-result-h5ad", action="store_true")
     args = parser.parse_args()
-    split = load_split(args.split)
-    h5ad_path = args.artifacts / "adamson" / "Adamson.h5ad"
-    adata = load_adamson(h5ad_path)
+    spec = get_dataset_spec(args.dataset)
+    split_path = args.split or (SPLITS_DIR / f"{spec.split_id}.json")
+    split = load_split(split_path)
+    h5ad_path = spec.h5ad_path(args.artifacts)
+    adata = load_dataset(spec, h5ad_path)
     gene_symbols = get_gene_symbols(adata)
-    prep = prepare_manifest(args.split, args.artifacts, args.decoder_train_count)
-    artifact_dir = args.artifacts / SPLIT_ID
+    prep = prepare_manifest(split_path, args.artifacts, args.decoder_train_count, spec)
+    artifact_dir = args.artifacts / spec.split_id
     ctrl_mean = np.load(artifact_dir / "ctrl_mean.npy")
     baseline_expr = np.load(artifact_dir / "baseline_expr.npy")
     decoder_train_genes = prep["decoder_train_genes"]
@@ -302,7 +305,11 @@ def main() -> None:
         "cellgemma_decoder",
     ]
     results: dict[str, Any] = {
-        "split_id": SPLIT_ID,
+        "split_id": spec.split_id,
+        "dataset": spec.display_name,
+        "dataset_key": spec.key,
+        "modality": spec.modality,
+        "modality_caveat": spec.modality_caveat,
         "split_sha256": split["split_sha256"],
         "evaluated_utc": datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "notes": {
@@ -353,7 +360,7 @@ def main() -> None:
         )
     out_dir = REPORTS_DIR
     out_dir.mkdir(parents=True, exist_ok=True)
-    save_json(out_dir / f"scperturbench_{SPLIT_ID}_metrics.json", results)
+    save_json(out_dir / f"scperturbench_{spec.split_id}_metrics.json", results)
     rows = []
     for method, res in results["methods"].items():
         for k, agg in res["aggregates"].items():
@@ -372,7 +379,7 @@ def main() -> None:
             row["wasserstein_mean"] = agg.get("wasserstein", {}).get("mean")
             row["wasserstein_std"] = agg.get("wasserstein", {}).get("std")
             rows.append(row)
-    pd.DataFrame(rows).to_csv(out_dir / f"scperturbench_{SPLIT_ID}_summary.csv", index=False)
+    pd.DataFrame(rows).to_csv(out_dir / f"scperturbench_{spec.split_id}_summary.csv", index=False)
     per_rows = []
     for method, res in results["methods"].items():
         for r in res["per_condition"]:
@@ -380,7 +387,7 @@ def main() -> None:
             row.update(r)
             per_rows.append(row)
     pd.DataFrame(per_rows).to_csv(
-        out_dir / f"scperturbench_{SPLIT_ID}_per_condition.csv", index=False
+        out_dir / f"scperturbench_{spec.split_id}_per_condition.csv", index=False
     )
     if args.write_result_h5ad:
         build_result_h5ad(
@@ -390,7 +397,7 @@ def main() -> None:
             control_std,
             artifact_dir / "result_cellgemma_decoder.h5ad",
         )
-    print(f"wrote {out_dir / f'scperturbench_{SPLIT_ID}_metrics.json'}", flush=True)
+    print(f"wrote {out_dir / f'scperturbench_{spec.split_id}_metrics.json'}", flush=True)
 
 
 if __name__ == "__main__":
